@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS GAMES | Next-Gen Digital Game Store</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#060913',
+                        slateDeep: '#0B1120',
+                        neonCyan: '#06b6d4',
+                        neonPurple: '#a855f7',
+                        neonIndigo: '#6366f1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for dark gaming aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+        /* Hide scrollbar for category pills on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Neon glow utilities */
+        .glow-cyan {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.45);
+        }
+        .glow-purple {
+            box-shadow: 0 0 25px -5px rgba(168, 85, 247, 0.45);
+        }
+        /* Custom animated gradient background for hero */
+        @keyframes pulseSlow {
+            0%, 100% { opacity: 0.45; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        .animate-pulse-slow {
+            animation: pulseSlow 8s ease-in-out infinite;
+        }
+        /* Card cover art hover zoom */
+        .game-card:hover .cover-art {
+            transform: scale(1.08);
+        }
+        /* Toast animation */
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; transform: translateY(10px); }
+        }
+        .toast-enter {
+            animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .toast-exit {
+            animation: fadeOut 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-obsidian/85 border-b border-slate-800/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            
+            <!-- Brand Logo -->
+            <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-purple-600 p-[2px] shadow-lg glow-cyan group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                            <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                            <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+                            <polyline points="2 15.5 12 8.5 22 15.5"></polyline>
+                            <line x1="12" y1="2" x2="12" y2="8.5"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="font-display font-bold text-lg sm:text-xl tracking-wider bg-gradient-to-r from-white via-cyan-100 to-purple-200 bg-clip-text text-transparent">NEXUS</span>
+                    <span class="text-[10px] font-semibold tracking-[0.25em] text-cyan-400">GAMES</span>
+                </div>
+            </a>
+
+            <!-- Real-time Search Bar (Desktop & Tablet) -->
+            <div class="hidden md:flex flex-1 max-w-md mx-4">
+                <div class="relative w-full group">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-cyan-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search games, genres, developers..." 
+                        class="w-full bg-slate-900/90 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-400 rounded-xl pl-10 pr-10 py-2.5 focus:outline-none focus:border-cyan-500/80 focus:ring-2 focus:ring-cyan-500/20 transition-all">
+                    <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" aria-label="Clear search">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Wishlist & Cart) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Wishlist Button -->
+                <button id="wishlistToggleBtn" onclick="toggleWishlistFilter()" title="Filter Wishlist" 
+                    class="relative p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-pink-400 transition-all flex items-center gap-1.5">
+                    <svg id="wishlistNavIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline text-xs font-medium">Wishlist</span>
+                    <span id="wishlistBadge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-pink-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md scale-0 transition-transform duration-200">0</span>
+                </button>
+
+                <!-- Cart Button -->
+                <button id="openCartBtn" onclick="openCartDrawer()" 
+                    class="relative px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg glow-cyan transition-all flex items-center gap-2 active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Cart</span>
+                    <span id="cartBadge" class="min-w-[22px] h-5 px-1.5 rounded-full bg-obsidian/90 text-cyan-300 text-xs font-bold flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative w-full">
+                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" id="mobileSearchInput" placeholder="Search games, genres, developers..." 
+                    class="w-full bg-slate-900/90 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-400 rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:border-cyan-500 transition-all">
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
+
+        <!-- HERO SECTION: FEATURED BLOCKBUSTER -->
+        <section id="heroSection" class="relative rounded-3xl overflow-hidden border border-slate-800 bg-slateDeep mb-10 shadow-2xl">
+            <!-- Dynamic Background Artwork -->
+            <div class="absolute inset-0 bg-gradient-to-br from-[#0b1026] via-[#131135] to-[#081b29]"></div>
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-cyan-500/20 rounded-full blur-[100px] animate-pulse-slow"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-purple-600/25 rounded-full blur-[100px] animate-pulse-slow"></div>
+            
+            <!-- Decorative Cyber Grid SVG -->
+            <svg class="absolute inset-0 w-full h-full opacity-[0.07] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#22d3ee" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid)" />
+            </svg>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-10 lg:p-12">
+                <!-- Hero Text Content -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                            Featured Release
+                        </span>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            Action RPG
+                        </span>
+                        <span class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            <svg class="w-3.5 h-3.5 fill-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            4.9 / 5.0
+                        </span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.08]">
+                        AETHERIA:<br>
+                        <span class="bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">CHRONICLES OF NEON</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+                        Step into the sprawling vertical metropolis of New Arcadia in 2099. Wield programmable cyber-relics, forge alliances with rogue AIs, and unravel a conspiracy spanning three dimensions in the most ambitious open-world RPG of 2026.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <div class="flex items-baseline gap-2.5">
+                            <span class="text-3xl font-display font-bold text-white">$47.99</span>
+                            <span class="text-sm text-slate-400 line-through">$59.99</span>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">-20%</span>
+                        </div>
+                        <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
+                        <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                            <span class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700">PC</span>
+                            <span class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700">PS5</span>
+                            <span class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700">XBOX</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="addToCart(1, true)" 
+                            class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-sm shadow-xl glow-cyan transition-all flex items-center gap-2 active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Buy Now
+                        </button>
+                        <button onclick="addToCart(1)" 
+                            class="px-5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition-all flex items-center gap-2 active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4"></path></svg>
+                            Add to Cart
+                        </button>
+                        <button onclick="openGameModal(1)" 
+                            class="px-5 py-3 rounded-xl bg-transparent hover:bg-white/5 border border-slate-700 text-slate-200 font-medium text-sm transition-all">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero Artwork Panel -->
+                <div class="lg:col-span-5 hidden lg:flex justify-center">
+                    <div class="relative w-full max-w-sm aspect-[4/5] rounded-2xl overflow-hidden border border-cyan-500/30 shadow-2xl glow-purple group cursor-pointer" onclick="openGameModal(1)">
+                        <div class="absolute inset-0 bg-gradient-to-b from-indigo-900/40 via-purple-900/60 to-obsidian"></div>
+                        <!-- Custom Vector Illustration -->
+                        <svg viewBox="0 0 400 500" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                            <defs>
+                                <linearGradient id="skyHero" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#0f172a"/>
+                                    <stop offset="50%" stop-color="#312e81"/>
+                                    <stop offset="100%" stop-color="#06b6d4"/>
+                                </linearGradient>
+                                <radialGradient id="sunHero" cx="50%" cy="42%" r="35%">
+                                    <stop offset="0%" stop-color="#e879f9" stop-opacity="0.9"/>
+                                    <stop offset="50%" stop-color="#6366f1" stop-opacity="0.4"/>
+                                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <rect width="400" height="500" fill="url(#skyHero)"/>
+                            <circle cx="200" cy="210" r="140" fill="url(#sunHero)"/>
+                            <circle cx="200" cy="210" r="68" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="12 6" opacity="0.7"/>
+                            <circle cx="200" cy="210" r="88" fill="none" stroke="#c084fc" stroke-width="1.5" opacity="0.5"/>
+                            <!-- Futuristic Skyline -->
+                            <path d="M0 360 L35 360 L35 280 L65 250 L65 360 L95 360 L95 220 L130 220 L130 310 L155 310 L155 180 L195 140 L205 140 L245 180 L245 300 L275 300 L275 235 L315 235 L315 320 L350 265 L370 290 L370 360 L400 360 L400 500 L0 500 Z" fill="#060913"/>
+                            <!-- Neon Window Accents -->
+                            <rect x="108" y="235" width="4" height="80" fill="#22d3ee" opacity="0.7"/>
+                            <rect x="198" y="165" width="4" height="150" fill="#e879f9" opacity="0.8"/>
+                            <rect x="290" y="250" width="4" height="60" fill="#22d3ee" opacity="0.6"/>
+                            <line x1="0" y1="360" x2="400" y2="360" stroke="#22d3ee" stroke-width="2" opacity="0.8"/>
+                            <!-- Perspective Grid Floor -->
+                            <path d="M200 360 L-50 500 M200 360 L40 500 M200 360 L120 500 M200 360 L200 500 M200 360 L280 500 M200 360 L360 500 M200 360 L450 500" stroke="#06b6d4" stroke-width="1" opacity="0.35"/>
+                            <path d="M0 390 L400 390 M0 425 L400 425 M0 465 L400 465" stroke="#a855f7" stroke-width="1" opacity="0.3"/>
+                        </svg>
+                        <div class="absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-obsidian via-obsidian/80 to-transparent">
+                            <p class="text-[11px] font-bold tracking-[0.2em] text-cyan-400 uppercase mb-1">Out Now • 2026 Edition</p>
+                            <p class="font-display font-bold text-lg text-white">AETHERIA: Chronicles of Neon</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CATEGORY FILTER & SORT BAR ==================== -->
+        <section id="catalog" class="mb-8 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white flex items-center gap-2.5">
+                        <span class="w-1.5 h-7 rounded-full bg-gradient-to-b from-cyan-400 to-purple-500"></span>
+                        Latest Games Catalog
+                    </h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                        Showing <span id="resultsCount" class="text-cyan-400 font-semibold">15</span> games
+                        <span id="activeFilterLabel"></span>
+                    </p>
+                </div>
+
+                <!-- Sorting Dropdown -->
+                <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                    <label for="sortSelect" class="text-xs font-medium text-slate-400 whitespace-nowrap">Sort by:</label>
+                    <select id="sortSelect" onchange="renderGames()" 
+                        class="bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:border-cyan-500 cursor-pointer">
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Top Rated</option>
+                        <option value="newest">Release Date (Newest)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 pt-1">
+                <!-- Populated dynamically by JavaScript -->
+            </div>
+        </section>
+
+        <!-- ==================== GAMES GRID ==================== -->
+        <section id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+            <!-- Game cards rendered dynamically by JavaScript -->
+        </section>
+
+        <!-- Empty State (Shown when search/filter yields 0 results) -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 px-4 text-center rounded-3xl border border-dashed border-slate-800 bg-slate-900/30">
+            <div class="w-16 h-16 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-4 text-slate-400">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-1">No games found</h3>
+            <p class="text-slate-400 text-sm max-w-sm mb-5">We couldn't find any titles matching your current filters or search query.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian font-bold text-sm transition-colors">
+                Reset All Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-slate-800/80 bg-slateDeep/70 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800/80">
+                <!-- Brand -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-obsidian font-bold">N</div>
+                        <span class="font-display font-bold text-lg tracking-wider text-white">NEXUS <span class="text-cyan-400">GAMES</span></span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Your premier destination for instant digital game keys, next-gen releases, and exclusive indie gems. Instant delivery, zero hassle.
+                    </p>
+                </div>
+
+                <!-- Store Links -->
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Store</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="#catalog" onclick="selectCategory('All')" class="hover:text-cyan-400 transition-colors">All Games</a></li>
+                        <li><a href="#catalog" onclick="selectCategory('Action')" class="hover:text-cyan-400 transition-colors">Action & Adventure</a></li>
+                        <li><a href="#catalog" onclick="selectCategory('RPG')" class="hover:text-cyan-400 transition-colors">Role-Playing (RPG)</a></li>
+                        <li><a href="#catalog" onclick="selectCategory('Indie')" class="hover:text-cyan-400 transition-colors">Indie Spotlight</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support Links -->
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Support</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="javascript:void(0)" onclick="showToast('Use promo code NEXUS10 at checkout for 10% off!', 'info')" class="hover:text-cyan-400 transition-colors">Promo Codes</a></li>
+                        <li><a href="javascript:void(0)" onclick="showToast('Digital keys are delivered immediately after checkout.', 'info')" class="hover:text-cyan-400 transition-colors">Key Activation Guide</a></li>
+                        <li><a href="javascript:void(0)" onclick="showToast('24/7 Gamer Support is online.', 'info')" class="hover:text-cyan-400 transition-colors">Help Center</a></li>
+                        <li><a href="javascript:void(0)" onclick="showToast('14-day refund policy on unredeemed keys.', 'info')" class="hover:text-cyan-400 transition-colors">Refund Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Get Exclusive Drops</h4>
+                    <p class="text-slate-400 text-sm mb-3">Subscribe for weekly flash sales and a 10% off welcome code.</p>
+                    <form onsubmit="handleNewsletter(event)" class="flex gap-2">
+                        <input type="email" id="newsletterEmail" required placeholder="you@email.com" 
+                            class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian font-bold text-sm transition-colors shrink-0">
+                            Join
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 NEXUS GAMES Store. All rights reserved.</p>
+                <div class="flex items-center gap-4">
+                    <span>Use code <strong class="text-cyan-400">NEXUS10</strong> for 10% off</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== GAME DETAILS MODAL ==================== -->
+    <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-obsidian/80 backdrop-blur-sm" onclick="closeGameModal()"></div>
+        <div id="gameModalContent" class="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-slateDeep border border-slate-700/80 shadow-2xl transform transition-all">
+            <!-- Populated dynamically -->
+        </div>
+    </div>
+
+    <!-- ==================== SHOPPING CART SLIDE-OVER DRAWER ==================== -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden justify-end">
+        <div class="absolute inset-0 bg-obsidian/70 backdrop-blur-sm" onclick="closeCartDrawer()"></div>
+        <aside class="relative z-10 w-full max-w-md h-full bg-slateDeep border-l border-slate-800 shadow-2xl flex flex-col">
+            <!-- Cart Header -->
+            <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <h3 class="font-display font-bold text-lg text-white">Your Cart</h3>
+                    <span id="cartDrawerCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300">0 items</span>
+                </div>
+                <button onclick="closeCartDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Close cart">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Cart Footer / Summary -->
+            <div id="cartFooter" class="p-6 border-t border-slate-800 bg-obsidian/60 space-y-4">
+                <!-- Promo Code -->
+                <div class="space-y-1.5">
+                    <label class="text-xs text-slate-400 font-medium">Promo Code <span class="text-cyan-400">(Try NEXUS10)</span></label>
+                    <div class="flex gap-2">
+                        <input type="text" id="promoInput" placeholder="Enter code" 
+                            class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white uppercase placeholder:normal-case focus:outline-none focus:border-cyan-500">
+                        <button onclick="applyPromoCode()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold transition-colors">
+                            Apply
+                        </button>
+                    </div>
+                    <p id="promoFeedback" class="text-xs hidden"></p>
+                </div>
+
+                <!-- Totals Breakdown -->
+                <div class="space-y-2 text-sm pt-2 border-t border-slate-800/80">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Subtotal</span>
+                        <span id="cartSubtotal" class="text-slate-200 font-medium">$0.00</span>
+                    </div>
+                    <div id="cartDiscountRow" class="hidden justify-between text-emerald-400">
+                        <span>Discount (10%)</span>
+                        <span id="cartDiscount">-$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Estimated Tax (8%)</span>
+                        <span id="cartTax" class="text-slate-200 font-medium">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-white pt-2 border-t border-slate-800">
+                        <span>Total</span>
+                        <span id="cartTotal" class="font-display text-cyan-400 text-lg">$0.00</span>
+                    </div>
+                </div>
+
+                <button id="checkoutBtn" onclick="openCheckoutModal()" 
+                    class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg glow-cyan transition-all active:scale-[0.99]">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== CHECKOUT / PURCHASE MODAL ==================== -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-obsidian/85 backdrop-blur-sm" onclick="closeCheckoutModal()"></div>
+        <div class="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-slateDeep border border-slate-700/80 shadow-2xl">
+            
+            <!-- Checkout Form View -->
+            <div id="checkoutFormView" class="p-6 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="font-display font-bold text-2xl text-white">Secure Checkout</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Instant digital license key delivery</p>
+                    </div>
+                    <button onclick="closeCheckoutModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <form id="checkoutForm" onsubmit="completePurchase(event)" class="space-y-6">
+                    <!-- Email for Key Delivery -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-200 block">Delivery Email Address</label>
+                        <input type="email" id="checkoutEmail" required placeholder="gamer@example.com" 
+                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                        <p class="text-xs text-slate-400">Your digital game keys and receipt will be linked to this email.</p>
+                    </div>
+
+                    <!-- Payment Method Selection -->
+                    <div class="space-y-2.5">
+                        <label class="text-sm font-semibold text-slate-200 block">Select Payment Method</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <button type="button" onclick="selectPaymentMethod('card')" data-method="card"
+                                class="pay-method-btn p-3 rounded-xl border border-cyan-500 bg-cyan-500/10 text-cyan-300 text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                Card
+                            </button>
+                            <button type="button" onclick="selectPaymentMethod('upi')" data-method="upi"
+                                class="pay-method-btn p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                UPI
+                            </button>
+                            <button type="button" onclick="selectPaymentMethod('paypal')" data-method="paypal"
+                                class="pay-method-btn p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                PayPal
+                            </button>
+                            <button type="button" onclick="selectPaymentMethod('wallet')" data-method="wallet"
+                                class="pay-method-btn p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Wallet
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Card Fields -->
+                    <div id="cardFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
+                        <div class="sm:col-span-2">
+                            <label class="text-xs text-slate-400 block mb-1">Card Number</label>
+                            <input type="text" placeholder="4242 •••• •••• 4242" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">Expiry Date</label>
+                            <input type="text" placeholder="MM/YY" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">CVV</label>
+                            <input type="text" placeholder="123" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+
+                    <div id="altPaymentNotice" class="hidden p-4 rounded-2xl bg-slate-900/70 border border-slate-800 text-sm text-slate-300">
+                        You will complete verification securely via <span id="selectedMethodName" class="text-cyan-400 font-semibold">UPI</span> when you click Complete Purchase.
+                    </div>
+
+                    <!-- Billing Summary -->
+                    <div class="p-4 rounded-2xl bg-obsidian/70 border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400">Total Amount Due</p>
+                            <p id="checkoutTotalAmount" class="font-display font-bold text-2xl text-cyan-400">$0.00</p>
+                        </div>
+                        <button type="submit" 
+                            class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg glow-cyan transition-all active:scale-95">
+                            Complete Purchase
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Order Confirmation / Keys View -->
+            <div id="checkoutSuccessView" class="hidden p-6 sm:p-8 text-center space-y-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">Purchase Complete!</h3>
+                    <p class="text-slate-400 text-sm mt-1">Order ID: <span id="orderIdText" class="text-cyan-400 font-mono font-bold">NX-000000</span></p>
+                    <p class="text-slate-400 text-xs mt-1">Sent to <span id="confirmedEmail" class="text-white font-medium"></span></p>
+                </div>
+
+                <!-- Generated License Keys -->
+                <div class="text-left space-y-3 bg-obsidian/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Digital Game License Keys</p>
+                    <div id="licenseKeysContainer" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                        <!-- Keys inserted here -->
+                    </div>
+                </div>
+
+                <button onclick="finishOrderAndReset()" 
+                    class="w-full sm:w-auto px-8 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian font-bold text-sm transition-colors">
+                    Continue Browsing Store
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+        // Categories required by the store
+        const CATEGORIES = [
+            "All",
+            "Action",
+            "RPG",
+            "Adventure",
+            "FPS / Shooter",
+            "Strategy",
+            "Sports & Racing",
+            "Simulation",
+            "Horror",
+            "Indie",
+            "Puzzle"
+        ];
+
+        // 15 Realistic Latest Games Catalog (2025/2026) with custom gradient & SVG artwork metadata
+        const GAMES = [
+            {
+                id: 1,
+                title: "Aetheria: Chronicles of Neon",
+                category: "RPG",
+                price: 47.99,
+                originalPrice: 59.99,
+                discount: 20,
+                rating: 4.9,
+                releaseDate: "2026-11-14",
+                developer: "Helios Interactive",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-cyan-500 via-indigo-600 to-purple-800",
+                accent: "#22d3ee",
+                iconType: "cyber",
+                description: "Step into the sprawling vertical metropolis of New Arcadia in 2099. Wield programmable cyber-relics, forge alliances with rogue AIs, and unravel a conspiracy spanning three dimensions in the most ambitious open-world RPG of 2026.",
+                specs: "OS: Win 11 64-bit | CPU: Ryzen 7 5800X | RAM: 16GB | GPU: RTX 3070"
+            },
+            {
+                id: 2,
+                title: "Vanguard Protocol: Blackout",
+                category: "FPS / Shooter",
+                price: 69.99,
+                originalPrice: 69.99,
+                discount: 0,
+                rating: 4.7,
+                releaseDate: "2026-10-28",
+                developer: "StrikeForce Studios",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-orange-500 via-red-600 to-slate-900",
+                accent: "#fb923c",
+                iconType: "crosshair",
+                description: "Next-gen tactical first-person shooter featuring fully destructible urban environments, 64-player dynamic warfare, and a gripping espionage campaign set across five continents.",
+                specs: "OS: Win 10/11 | CPU: i5-12600K | RAM: 16GB | GPU: RTX 3060 Ti"
+            },
+            {
+                id: 3,
+                title: "Obsidian Hollow",
+                category: "Horror",
+                price: 29.99,
+                originalPrice: 39.99,
+                discount: 25,
+                rating: 4.8,
+                releaseDate: "2026-10-12",
+                developer: "Nightshade Works",
+                platforms: ["PC", "PS5"],
+                gradient: "from-rose-900 via-slate-900 to-black",
+                accent: "#f43f5e",
+                iconType: "skull",
+                description: "Survival horror reimagined. Trapped inside an abandoned deep-sea research facility, rely on directional audio, limited flashlight batteries, and sheer nerve to outwit what stalks the flooded corridors.",
+                specs: "OS: Win 10 64-bit | CPU: Ryzen 5 3600 | RAM: 16GB | GPU: RX 6600"
+            },
+            {
+                id: 4,
+                title: "Apex Drift: Velocity 2026",
+                category: "Sports & Racing",
+                price: 41.99,
+                originalPrice: 59.99,
+                discount: 30,
+                rating: 4.6,
+                releaseDate: "2026-09-20",
+                developer: "Torque Lab",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-sky-400 via-blue-700 to-indigo-950",
+                accent: "#38bdf8",
+                iconType: "speed",
+                description: "Experience hyper-realistic tire physics, dynamic weather shifts, and over 180 laser-scanned street and circuit cars across neon-lit Tokyo expressways and Alpine mountain passes.",
+                specs: "OS: Win 11 | CPU: i7-10700K | RAM: 16GB | GPU: RTX 3060"
+            },
+            {
+                id: 5,
+                title: "Starforge Sovereign",
+                category: "Strategy",
+                price: 44.99,
+                originalPrice: 44.99,
+                discount: 0,
+                rating: 4.9,
+                releaseDate: "2026-08-15",
+                developer: "Orbital Logic",
+                platforms: ["PC"],
+                gradient: "from-indigo-500 via-violet-800 to-slate-950",
+                accent: "#a78bfa",
+                iconType: "hex",
+                description: "Command an interstellar civilization across a procedural galaxy of 1,000+ star systems. Balance diplomacy, orbital fleet tactics, and Dyson-sphere megaprojects in real-time with pause.",
+                specs: "OS: Win 10/11 | CPU: Ryzen 5 5600X | RAM: 16GB | GPU: GTX 1660 Super"
+            },
+            {
+                id: 6,
+                title: "Echoes of the Sunspire",
+                category: "Adventure",
+                price: 39.99,
+                originalPrice: 49.99,
+                discount: 20,
+                rating: 4.8,
+                releaseDate: "2026-07-04",
+                developer: "Solstice Tale",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-amber-400 via-orange-600 to-purple-900",
+                accent: "#fbbf24",
+                iconType: "mountain",
+                description: "Glide across floating desert citadels and ancient wind-carved ruins in a heartfelt action-adventure about restoring a dying sun. Features fluid traversal and a sweeping orchestral score.",
+                specs: "OS: Win 10/11 | CPU: i5-10400 | RAM: 8GB | GPU: RTX 2060"
+            },
+            {
+                id: 7,
+                title: "Katana Zero-G",
+                category: "Action",
+                price: 34.99,
+                originalPrice: 49.99,
+                discount: 30,
+                rating: 4.7,
+                releaseDate: "2026-06-19",
+                developer: "Ronin Digital",
+                platforms: ["PC", "PS5"],
+                gradient: "from-fuchsia-500 via-purple-700 to-slate-950",
+                accent: "#e879f9",
+                iconType: "blade",
+                description: "Blisteringly fast melee combat in low-gravity orbital stations. Deflect laser salvos, dash across spinning debris, and chain stylish aerial combos at 120 FPS.",
+                specs: "OS: Win 10/11 | CPU: Ryzen 5 3600 | RAM: 8GB | GPU: GTX 1060"
+            },
+            {
+                id: 8,
+                title: "Skyline Architect 2",
+                category: "Simulation",
+                price: 49.99,
+                originalPrice: 49.99,
+                discount: 0,
+                rating: 4.5,
+                releaseDate: "2026-05-22",
+                developer: "UrbanCore Sim",
+                platforms: ["PC"],
+                gradient: "from-emerald-400 via-teal-700 to-slate-900",
+                accent: "#34d399",
+                iconType: "grid",
+                description: "Design sustainable futuristic megacities from the ground up. Manage mag-lev transit, solar wind farms, automated drone logistics, and citizen happiness down to the individual block.",
+                specs: "OS: Win 11 | CPU: i7-12700 | RAM: 32GB | GPU: RTX 3070"
+            },
+            {
+                id: 9,
+                title: "Lumen Weaver",
+                category: "Puzzle",
+                price: 17.99,
+                originalPrice: 19.99,
+                discount: 10,
+                rating: 4.9,
+                releaseDate: "2026-04-11",
+                developer: "Prism Indie",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-cyan-300 via-blue-500 to-violet-700",
+                accent: "#67e8f9",
+                iconType: "prism",
+                description: "Bend light, refract colors, and manipulate gravity across 120 handcrafted minimalist sanctuaries. A serene yet deeply rewarding brain-teaser for puzzle enthusiasts.",
+                specs: "OS: Win 10 | CPU: Dual Core 2.4GHz | RAM: 4GB | GPU: Integrated/GTX 950"
+            },
+            {
+                id: 10,
+                title: "Hollowtide",
+                category: "Indie",
+                price: 14.99,
+                originalPrice: 24.99,
+                discount: 40,
+                rating: 4.8,
+                releaseDate: "2026-03-08",
+                developer: "Salt & Pixel",
+                platforms: ["PC", "Xbox"],
+                gradient: "from-teal-400 via-cyan-800 to-indigo-950",
+                accent: "#2dd4bf",
+                iconType: "wave",
+                description: "A hand-painted roguelite set on a cursed archipelago. Sail between shifting islands, upgrade your spectral lantern, and battle mythic sea leviathans.",
+                specs: "OS: Win 10 | CPU: i3-8100 | RAM: 8GB | GPU: GTX 1050"
+            },
+            {
+                id: 11,
+                title: "Titanfall: Reborn",
+                category: "FPS / Shooter",
+                price: 54.99,
+                originalPrice: 54.99,
+                discount: 0,
+                rating: 4.8,
+                releaseDate: "2026-02-14",
+                developer: "MechForge",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-red-500 via-amber-600 to-slate-900",
+                accent: "#f87171",
+                iconType: "crosshair",
+                description: "High-speed parkour gunplay meets colossal armored mech combat. Drop from orbit directly into intense multiplayer skirmishes or a cinematic buddy-mech campaign.",
+                specs: "OS: Win 11 | CPU: Ryzen 5 5600 | RAM: 16GB | GPU: RTX 3060"
+            },
+            {
+                id: 12,
+                title: "Crown of Ashes",
+                category: "RPG",
+                price: 59.99,
+                originalPrice: 59.99,
+                discount: 0,
+                rating: 4.7,
+                releaseDate: "2025-12-05",
+                developer: "Ironveil Studio",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-amber-600 via-red-900 to-black",
+                accent: "#f59e0b",
+                iconType: "blade",
+                description: "A dark fantasy soulslike RPG steeped in gothic lore. Master over 90 weapons, challenge towering demigods, and shape the fate of a fractured kingdom.",
+                specs: "OS: Win 10/11 | CPU: i5-11400 | RAM: 16GB | GPU: RTX 2060 Super"
+            },
+            {
+                id: 13,
+                title: "Drift King Underground",
+                category: "Sports & Racing",
+                price: 27.99,
+                originalPrice: 39.99,
+                discount: 30,
+                rating: 4.5,
+                releaseDate: "2025-11-18",
+                developer: "Midnight Customs",
+                platforms: ["PC", "PS5"],
+                gradient: "from-pink-500 via-purple-700 to-indigo-950",
+                accent: "#f472b6",
+                iconType: "speed",
+                description: "Build, tune, and customize your dream street tuner with thousands of aftermarket parts. Dominate midnight canyon touges and evade relentless highway interceptors.",
+                specs: "OS: Win 10 | CPU: i5-9600K | RAM: 16GB | GPU: GTX 1660"
+            },
+            {
+                id: 14,
+                title: "Crimson Circuit",
+                category: "Action",
+                price: 31.99,
+                originalPrice: 39.99,
+                discount: 20,
+                rating: 4.6,
+                releaseDate: "2025-10-09",
+                developer: "Pulse Arts",
+                platforms: ["PC", "PS5", "Xbox"],
+                gradient: "from-red-600 via-fuchsia-800 to-obsidian",
+                accent: "#fb7185",
+                iconType: "cyber",
+                description: "A neon-soaked twin-stick action brawler fused with a pulsating synthwave soundtrack. Time your dashes and finishers to the beat for massive score multipliers.",
+                specs: "OS: Win 10 | CPU: Ryzen 3 3100 | RAM: 8GB | GPU: GTX 1050 Ti"
+            },
+            {
+                id: 15,
+                title: "Chrono Cube",
+                category: "Puzzle",
+                price: 12.99,
+                originalPrice: 12.99,
+                discount: 0,
+                rating: 4.6,
+                releaseDate: "2025-09-01",
+                developer: "VectorMind",
+                platforms: ["PC", "PS5"],
+                gradient: "from-violet-400 via-indigo-600 to-slate-900",
+                accent: "#818cf8",
+                iconType: "prism",
+                description: "Rewind time on individual objects to solve paradoxical 3D chambers. Collaborate with your own past echoes to unlock the heart of the Chrono Cube.",
+                specs: "OS: Win 10 | CPU: Dual Core | RAM: 4GB | GPU: GTX 960"
+            }
+        ];
+
+        // State
+        let activeCategory = "All";
+        let searchQuery = "";
+        let showWishlistOnly = false;
+        let wishlist = new Set([1, 3]);
+        let cart = []; // { gameId, qty }
+        let promoApplied = false;
+        let selectedPayment = "card";
+
+        // Generate bespoke inline SVG icon artwork for each card cover
+        function getCoverSVG(type, accent) {
+            const common = `class="w-24 h-24 opacity-30 group-hover:opacity-50 transition-opacity duration-500" fill="none" stroke="${accent}" stroke-width="1.5"`;
+            switch (type) {
+                case "cyber":
+                    return `<svg ${common} viewBox="0 0 64 64"><polygon points="32 4 58 19 58 45 32 60 6 45 6 19 32 4"/><circle cx="32" cy="32" r="10"/><line x1="32" y1="4" x2="32" y2="22"/><line x1="32" y1="42" x2="32" y2="60"/></svg>`;
+                case "crosshair":
+                    return `<svg ${common} viewBox="0 0 64 64"><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="4"/><line x1="32" y1="6" x2="32" y2="18"/><line x1="32" y1="46" x2="32" y2="58"/><line x1="6" y1="32" x2="18" y2="32"/><line x1="46" y1="32" x2="58" y2="32"/></svg>`;
+                case "skull":
+                    return `<svg ${common} viewBox="0 0 64 64"><path d="M16 32c0-10 7-18 16-18s16 8 16 18c0 6-3 10-7 13v7H23v-7c-4-3-7-7-7-13z"/><circle cx="25" cy="31" r="3"/><circle cx="39" cy="31" r="3"/><line x1="28" y1="46" x2="28" y2="52"/><line x1="36" y1="46" x2="36" y2="52"/></svg>`;
+                case "speed":
+                    return `<svg ${common} viewBox="0 0 64 64"><path d="M10 42a22 22 0 1 1 44 0"/><line x1="32" y1="42" x2="46" y2="22"/><circle cx="32" cy="42" r="4"/><line x1="16" y1="50" x2="48" y2="50"/></svg>`;
+                case "hex":
+                    return `<svg ${common} viewBox="0 0 64 64"><polygon points="32 6 54 19 54 45 32 58 10 45 10 19"/><polygon points="32 16 45 24 45 40 32 48 19 40 19 24"/></svg>`;
+                case "mountain":
+                    return `<svg ${common} viewBox="0 0 64 64"><polygon points="6 50 24 18 36 38 44 26 58 50"/><circle cx="46" cy="14" r="5"/></svg>`;
+                case "blade":
+                    return `<svg ${common} viewBox="0 0 64 64"><path d="M12 52L46 10l6 6L18 56z"/><line x1="20" y1="36" x2="30" y2="46"/></svg>`;
+                case "grid":
+                    return `<svg ${common} viewBox="0 0 64 64"><rect x="10" y="28" width="12" height="24"/><rect x="26" y="14" width="12" height="38"/><rect x="42" y="22" width="12" height="30"/></svg>`;
+                case "prism":
+                    return `<svg ${common} viewBox="0 0 64 64"><polygon points="32 10 56 50 8 50"/><line x1="32" y1="10" x2="32" y2="50"/><line x1="4" y1="34" x2="22" y2="34"/><line x1="42" y1="34" x2="60" y2="34"/></svg>`;
+                default:
+                    return `<svg ${common} viewBox="0 0 64 64"><path d="M8 36c6-8 12 8 18 0s12 8 18 0 12 8 12 0"/><path d="M8 46c6-8 12 8 18 0s12 8 18 0 12 8 12 0"/></svg>`;
+            }
+        }
+
+        // Render Category Pills
+        function renderCategories() {
+            const bar = document.getElementById("categoryBar");
+            bar.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat && !showWishlistOnly;
+                const activeClasses = "bg-gradient-to-r from-cyan-500 to-indigo-600 text-white border-transparent shadow-lg glow-cyan";
+                const inactiveClasses = "bg-slate-900/80 text-slate-300 border-slate-700/80 hover:border-cyan-500/60 hover:text-white";
+                return `
+                    <button onclick="selectCategory('${cat}')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-all shrink-0 ${isActive ? activeClasses : inactiveClasses}">
+                        ${cat === "All" ? "All Games" : cat}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // Select category
+        function selectCategory(cat) {
+            activeCategory = cat;
+            showWishlistOnly = false;
+            updateWishlistNavStyle();
+            renderCategories();
+            renderGames();
+        }
+
+        // Toggle Wishlist Filter
+        function toggleWishlistFilter() {
+            showWishlistOnly = !showWishlistOnly;
+            updateWishlistNavStyle();
+            renderCategories();
+            renderGames();
+            if (showWishlistOnly) {
+                showToast("Showing your wishlisted games", "info");
+            }
+        }
+
+        function updateWishlistNavStyle() {
+            const btn = document.getElementById("wishlistToggleBtn");
+            const icon = document.getElementById("wishlistNavIcon");
+            if (showWishlistOnly) {
+                btn.classList.add("border-pink-500", "text-pink-400", "bg-pink-500/10");
+                icon.setAttribute("fill", "currentColor");
+            } else {
+                btn.classList.remove("border-pink-500", "text-pink-400", "bg-pink-500/10");
+                icon.setAttribute("fill", "none");
+            }
+        }
+
+        // Reset all filters
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            activeCategory = "All";
+            searchQuery = "";
+            showWishlistOnly = false;
+            document.getElementById("searchInput").value = "";
+            document.getElementById("mobileSearchInput").value = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            document.getElementById("sortSelect").value = "featured";
+            updateWishlistNavStyle();
+            renderCategories();
+            renderGames();
+        }
+
+        // Render Games Grid
+        function renderGames() {
+            const grid = document.getElementById("gamesGrid");
+            const emptyState = document.getElementById("emptyState");
+            const sortBy = document.getElementById("sortSelect").value;
+
+            let filtered = GAMES.filter(game => {
+                const matchesCat = activeCategory === "All" || game.category === activeCategory;
+                const matchesWishlist = !showWishlistOnly || wishlist.has(game.id);
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = !q ||
+                    game.title.toLowerCase().includes(q) ||
+                    game.category.toLowerCase().includes(q) ||
+                    game.developer.toLowerCase().includes(q);
+                return matchesCat && matchesWishlist && matchesSearch;
+            });
+
+            // Sorting
+            if (sortBy === "price-low") filtered.sort((a, b) => a.price - b.price);
+            if (sortBy === "price-high") filtered.sort((a, b) => b.price - a.price);
+            if (sortBy === "rating") filtered.sort((a, b) => b.rating - a.rating);
+            if (sortBy === "newest") filtered.sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate));
+
+            // Update count label
+            document.getElementById("resultsCount").textContent = filtered.length;
+            const label = document.getElementById("activeFilterLabel");
+            if (showWishlistOnly) {
+                label.textContent = " in Wishlist";
+            } else if (activeCategory !== "All") {
+                label.textContent = ` in ${activeCategory}`;
+            } else {
+                label.textContent = "";
+            }
+
+            if (filtered.length === 0) {
+                grid.classList.add("hidden");
+                emptyState.classList.remove("hidden");
+                emptyState.classList.add("flex");
+                return;
+            }
+
+            grid.classList.remove("hidden");
+            emptyState.classList.add("hidden");
+            emptyState.classList.remove("flex");
+
+            grid.innerHTML = filtered.map(game => {
+                const isWished = wishlist.has(game.id);
+                const year = game.releaseDate.split("-")[0];
+                return `
+                    <article class="game-card group flex flex-col rounded-2xl bg-slateDeep border border-slate-800/90 hover:border-cyan-500/50 overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-lg">
+                        <!-- Cover Art -->
+                        <div class="relative h-48 overflow-hidden cursor-pointer" onclick="openGameModal(${game.id})">
+                            <div class="cover-art absolute inset-0 bg-gradient-to-br ${game.gradient} transition-transform duration-500 flex items-center justify-center">
+                                ${getCoverSVG(game.iconType, game.accent)}
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-slateDeep via-transparent to-black/20"></div>
+
+                            <!-- Top Badges -->
+                            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                ${game.discount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500 text-obsidian text-[11px] font-extrabold shadow">-${game.discount}%</span>` : ""}
+                                <span class="px-2 py-0.5 rounded-md bg-obsidian/70 backdrop-blur-md text-slate-200 border border-white/10 text-[10px] font-semibold uppercase tracking-wide">${game.category}</span>
+                            </div>
+
+                            <!-- Wishlist Heart -->
+                            <button onclick="event.stopPropagation(); toggleWishlist(${game.id})" aria-label="Toggle wishlist"
+                                class="absolute top-3 right-3 w-8 h-8 rounded-full bg-obsidian/65 backdrop-blur-md border border-white/10 flex items-center justify-center transition-colors ${isWished ? 'text-pink-500' : 'text-slate-300 hover:text-pink-400'}">
+                                <svg class="w-4 h-4" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                            </button>
+
+                            <!-- Platform Pills -->
+                            <div class="absolute bottom-3 left-3 flex items-center gap-1">
+                                ${game.platforms.map(p => `<span class="px-1.5 py-0.5 rounded bg-obsidian/75 text-[10px] font-bold text-slate-300 border border-white/10">${p}</span>`).join("")}
+                            </div>
+
+                            <!-- Star Rating -->
+                            <div class="absolute bottom-3 right-3 flex items-center gap-1 px-2 py-0.5 rounded-md bg-obsidian/75 backdrop-blur-md text-amber-400 text-xs font-bold border border-white/10">
+                                <svg class="w-3 h-3 fill-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                ${game.rating.toFixed(1)}
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="flex-1 p-4 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                                    <span>${game.developer}</span>
+                                    <span>${year}</span>
+                                </div>
+                                <h3 onclick="openGameModal(${game.id})" class="font-display font-bold text-base text-white group-hover:text-cyan-400 transition-colors cursor-pointer line-clamp-1">
+                                    ${game.title}
+                                </h3>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                                <div class="flex flex-col">
+                                    ${game.discount > 0 ? `<span class="text-[11px] text-slate-500 line-through leading-none mb-0.5">$${game.originalPrice.toFixed(2)}</span>` : ""}
+                                    <span class="font-display font-bold text-lg text-white leading-none">$${game.price.toFixed(2)}</span>
+                                </div>
+
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openGameModal(${game.id})" title="View Details"
+                                        class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    </button>
+                                    <button onclick="addToCart(${game.id})"
+                                        class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-obsidian border border-cyan-500/40 font-bold text-xs transition-all flex items-center gap-1.5 active:scale-95">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // Toggle Wishlist Item
+        function toggleWishlist(gameId) {
+            const game = GAMES.find(g => g.id === gameId);
+            if (wishlist.has(gameId)) {
+                wishlist.delete(gameId);
+                showToast(`Removed "${game.title}" from wishlist`, "info");
+            } else {
+                wishlist.add(gameId);
+                showToast(`Added "${game.title}" to wishlist`, "success");
+            }
+            updateWishlistBadge();
+            renderGames();
+        }
+
+        function updateWishlistBadge() {
+            const badge = document.getElementById("wishlistBadge");
+            badge.textContent = wishlist.size;
+            if (wishlist.size > 0) {
+                badge.classList.remove("scale-0");
+            } else {
+                badge.classList.add("scale-0");
+            }
+        }
+
+        // Game Details Modal
+        function openGameModal(gameId) {
+            const game = GAMES.find(g => g.id === gameId);
+            if (!game) return;
+            const modal = document.getElementById("gameModal");
+            const content = document.getElementById("gameModalContent");
+
+            content.innerHTML = `
+                <div class="relative h-56 sm:h-64 overflow-hidden rounded-t-3xl">
+                    <div class="absolute inset-0 bg-gradient-to-br ${game.gradient} flex items-center justify-center">
+                        ${getCoverSVG(game.iconType, game.accent)}
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slateDeep via-slateDeep/40 to-transparent"></div>
+                    <button onclick="closeGameModal()" class="absolute top-4 right-4 p-2 rounded-full bg-obsidian/70 hover:bg-obsidian text-white border border-white/10 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                    <div class="absolute bottom-5 left-6 right-6">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold">${game.category}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">★ ${game.rating.toFixed(1)}</span>
+                            ${game.discount > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-obsidian text-xs font-extrabold">-${game.discount}% OFF</span>` : ""}
+                        </div>
+                        <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">${game.title}</h3>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">${game.description}</p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                            <p class="text-slate-500 mb-0.5">Developer</p>
+                            <p class="text-slate-200 font-semibold">${game.developer}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                            <p class="text-slate-500 mb-0.5">Release Date</p>
+                            <p class="text-slate-200 font-semibold">${game.releaseDate}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 sm:col-span-2">
+                            <p class="text-slate-500 mb-0.5">Platforms</p>
+                            <p class="text-slate-200 font-semibold">${game.platforms.join(" • ")}</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-obsidian/70 border border-slate-800">
+                        <p class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1">Recommended System Specs</p>
+                        <p class="text-xs text-slate-300 font-mono">${game.specs}</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-800">
+                        <div class="flex items-baseline gap-2.5">
+                            <span class="font-display font-bold text-3xl text-white">$${game.price.toFixed(2)}</span>
+                            ${game.discount > 0 ? `<span class="text-sm text-slate-500 line-through">$${game.originalPrice.toFixed(2)}</span>` : ""}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="addToCart(${game.id}); closeGameModal();"
+                                class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition-all">
+                                Add to Cart
+                            </button>
+                            <button onclick="addToCart(${game.id}, true); closeGameModal();"
+                                class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg glow-cyan transition-all">
+                                Buy Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function closeGameModal() {
+            const modal = document.getElementById("gameModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        // Cart Management
+        function addToCart(gameId, goToCheckout = false) {
+            const game = GAMES.find(g => g.id === gameId);
+            if (!game) return;
+            const existing = cart.find(item => item.gameId === gameId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ gameId, qty: 1 });
+            }
+            updateCartUI();
+            if (goToCheckout) {
+                openCheckoutModal();
+            } else {
+                showToast(`"${game.title}" added to cart`, "success");
+            }
+        }
+
+        function updateCartQty(gameId, delta) {
+            const idx = cart.findIndex(item => item.gameId === gameId);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(gameId) {
+            cart = cart.filter(item => item.gameId !== gameId);
+            updateCartUI();
+        }
+
+        function getCartTotals() {
+            const subtotal = cart.reduce((sum, item) => {
+                const game = GAMES.find(g => g.id === item.gameId);
+                return sum + (game ? game.price * item.qty : 0);
+            }, 0);
+            const discount = promoApplied ? subtotal * 0.10 : 0;
+            const taxedBase = subtotal - discount;
+            const tax = taxedBase * 0.08;
+            const total = taxedBase + tax;
+            const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
+            return { subtotal, discount, tax, total, totalItems };
+        }
+
+        function updateCartUI() {
+            const { subtotal, discount, tax, total, totalItems } = getCartTotals();
+            document.getElementById("cartBadge").textContent = totalItems;
+            document.getElementById("cartDrawerCount").textContent = `${totalItems} item${totalItems === 1 ? "" : "s"}`;
+
+            const container = document.getElementById("cartItemsContainer");
+            const footer = document.getElementById("cartFooter");
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-500 mb-3">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17"></path></svg>
+                        </div>
+                        <p class="font-display font-bold text-white text-lg">Your cart is empty</p>
+                        <p class="text-slate-400 text-xs mt-1 max-w-[220px]">Browse the catalog and add your next favorite game.</p>
+                    </div>
+                `;
+                footer.classList.add("opacity-50", "pointer-events-none");
+            } else {
+                footer.classList.remove("opacity-50", "pointer-events-none");
+                container.innerHTML = cart.map(item => {
+                    const game = GAMES.find(g => g.id === item.gameId);
+                    return `
+                        <div class="flex gap-3.5 p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${game.gradient} shrink-0 flex items-center justify-center">
+                                <span class="font-display font-bold text-white text-lg opacity-80">${game.title.charAt(0)}</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h4 class="font-semibold text-sm text-white truncate">${game.title}</h4>
+                                    <button onclick="removeFromCart(${game.id})" class="text-slate-500 hover:text-rose-400 transition-colors" aria-label="Remove item">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mb-2">${game.category} • Digital Key</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2 bg-obsidian rounded-lg border border-slate-700/80 px-1 py-0.5">
+                                        <button onclick="updateCartQty(${game.id}, -1)" class="w-6 h-6 rounded text-slate-300 hover:bg-slate-800 hover:text-white font-bold">−</button>
+                                        <span class="text-xs font-bold text-white w-4 text-center">${item.qty}</span>
+                                        <button onclick="updateCartQty(${game.id}, 1)" class="w-6 h-6 rounded text-slate-300 hover:bg-slate-800 hover:text-white font-bold">+</button>
+                                    </div>
+                                    <span class="font-display font-bold text-sm text-cyan-400">$${(game.price * item.qty).toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            document.getElementById("cartSubtotal").textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById("cartTax").textContent = `$${tax.toFixed(2)}`;
+            document.getElementById("cartTotal").textContent = `$${total.toFixed(2)}`;
+            document.getElementById("checkoutTotalAmount").textContent = `$${total.toFixed(2)}`;
+
+            const discountRow = document.getElementById("cartDiscountRow");
+            if (promoApplied && discount > 0) {
+                discountRow.classList.remove("hidden");
+                discountRow.classList.add("flex");
+                document.getElementById("cartDiscount").textContent = `-$${discount.toFixed(2)}`;
+            } else {
+                discountRow.classList.add("hidden");
+                discountRow.classList.remove("flex");
+            }
+        }
+
+        function applyPromoCode() {
+            const input = document.getElementById("promoInput").value.trim().toUpperCase();
+            const feedback = document.getElementById("promoFeedback");
+            feedback.classList.remove("hidden", "text-emerald-400", "text-rose-400");
+
+            if (input === "NEXUS10") {
+                promoApplied = true;
+                feedback.textContent = "Promo code NEXUS10 applied! (10% off)";
+                feedback.classList.add("text-emerald-400");
+                showToast("10% discount applied!", "success");
+            } else {
+                promoApplied = false;
+                feedback.textContent = "Invalid code. Try NEXUS10 for 10% off.";
+                feedback.classList.add("text-rose-400");
+            }
+            updateCartUI();
+        }
+
+        function openCartDrawer() {
+            const drawer = document.getElementById("cartDrawer");
+            drawer.classList.remove("hidden");
+            drawer.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function closeCartDrawer() {
+            const drawer = document.getElementById("cartDrawer");
+            drawer.classList.add("hidden");
+            drawer.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        // Checkout Flow
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            closeCartDrawer();
+            updateCartUI();
+            document.getElementById("checkoutFormView").classList.remove("hidden");
+            document.getElementById("checkoutSuccessView").classList.add("hidden");
+            const modal = document.getElementById("checkoutModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById("checkoutModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPayment = method;
+            document.querySelectorAll(".pay-method-btn").forEach(btn => {
+                if (btn.dataset.method === method) {
+                    btn.className = "pay-method-btn p-3 rounded-xl border border-cyan-500 bg-cyan-500/10 text-cyan-300 text-xs font-bold flex flex-col items-center gap-1.5 transition-all";
+                } else {
+                    btn.className = "pay-method-btn p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 text-xs font-bold flex flex-col items-center gap-1.5 transition-all";
+                }
+            });
+
+            const cardFields = document.getElementById("cardFields");
+            const altNotice = document.getElementById("altPaymentNotice");
+            const names = { card: "Card", upi: "UPI", paypal: "PayPal", wallet: "Digital Wallet" };
+
+            if (method === "card") {
+                cardFields.classList.remove("hidden");
+                altNotice.classList.add("hidden");
+            } else {
+                cardFields.classList.add("hidden");
+                altNotice.classList.remove("hidden");
+                document.getElementById("selectedMethodName").textContent = names[method];
+            }
+        }
+
+        function generateLicenseKey() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+            return `${seg()}-${seg()}-${seg()}-${seg()}`;
+        }
+
+        function copyKey(key, btn) {
+            const temp = document.createElement("textarea");
+            temp.value = key;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            const orig = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = orig; }, 1500);
+            showToast("License key copied to clipboard", "success");
+        }
+
+        function completePurchase(e) {
+            e.preventDefault();
+            const email = document.getElementById("checkoutEmail").value.trim();
+            const orderId = "NX-" + Math.floor(100000 + Math.random() * 900000);
+
+            document.getElementById("orderIdText").textContent = orderId;
+            document.getElementById("confirmedEmail").textContent = email;
+
+            const keysContainer = document.getElementById("licenseKeysContainer");
+            const keysHTML = [];
+            cart.forEach(item => {
+                const game = GAMES.find(g => g.id === item.gameId);
+                for (let i = 0; i < item.qty; i++) {
+                    const key = generateLicenseKey();
+                    keysHTML.push(`
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <div>
+                                <p class="text-xs font-semibold text-white">${game.title}</p>
+                                <p class="font-mono text-xs text-cyan-400 tracking-wider mt-0.5">${key}</p>
+                            </div>
+                            <button type="button" onclick="copyKey('${key}', this)"
+                                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors shrink-0">
+                                Copy Key
+                            </button>
+                        </div>
+                    `);
+                }
+            });
+            keysContainer.innerHTML = keysHTML.join("");
+
+            document.getElementById("checkoutFormView").classList.add("hidden");
+            document.getElementById("checkoutSuccessView").classList.remove("hidden");
+            showToast("Order confirmed! Keys generated.", "success");
+        }
+
+        function finishOrderAndReset() {
+            cart = [];
+            promoApplied = false;
+            document.getElementById("promoInput").value = "";
+            document.getElementById("promoFeedback").classList.add("hidden");
+            updateCartUI();
+            closeCheckoutModal();
+        }
+
+        // Newsletter signup
+        function handleNewsletter(e) {
+            e.preventDefault();
+            const email = document.getElementById("newsletterEmail").value;
+            document.getElementById("newsletterEmail").value = "";
+            showToast(`Subscribed ${email}! Code: NEXUS10`, "success");
+        }
+
+        // Toast Notification System
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const accent = type === "success" ? "border-emerald-500/60 text-emerald-300" : "border-cyan-500/60 text-cyan-300";
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slateDeep/95 backdrop-blur-md border ${accent} shadow-2xl text-xs font-semibold`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : 'bg-cyan-400'} shrink-0"></span>
+                <span class="text-slate-100">${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add("toast-exit");
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // Search input listeners
+        function handleSearch(val) {
+            searchQuery = val.trim();
+            document.getElementById("clearSearchBtn").classList.toggle("hidden", !searchQuery);
+            renderGames();
+        }
+
+        document.getElementById("searchInput").addEventListener("input", e => {
+            document.getElementById("mobileSearchInput").value = e.target.value;
+            handleSearch(e.target.value);
+        });
+        document.getElementById("mobileSearchInput").addEventListener("input", e => {
+            document.getElementById("searchInput").value = e.target.value;
+            handleSearch(e.target.value);
+        });
+        document.getElementById("clearSearchBtn").addEventListener("click", () => {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("mobileSearchInput").value = "";
+            handleSearch("");
+        });
+
+        // Initial Render
+        renderCategories();
+        renderGames();
+        updateWishlistBadge();
+        updateCartUI();
+    </script>
+</body>
+</html>
